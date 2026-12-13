@@ -62,4 +62,4 @@ kubectl rollout status deployment/banking-dashboard -n banking-dashboard
 kubectl get pods,service,ingress -n banking-dashboard
 ```
 
-The chart defaults to one replica and the `main` image tag. Set `image.tag` to a commit SHA for a pinned deployment. `image.pullSecrets`, resource requests/limits, node selectors, tolerations, and affinity can be configured in the values file. Kubernetes Secrets should be managed by your cluster's secret-management system in production.
+The chart defaults to one replica and the `main` image tag. For a pinned deployment, set `image.tag` to the published `sha-<7-character SHA>` tag, such as `sha-8c6eb31`, or pin the image by digest. `image.pullSecrets`, resource requests/limits, node selectors, tolerations, and affinity can be configured in the values file. Kubernetes Secrets should be managed by your cluster's secret-management system in production.
