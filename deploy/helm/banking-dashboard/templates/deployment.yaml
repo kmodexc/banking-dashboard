@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "banking-dashboard.fullname" . }}
+  labels:
+    {{- include "banking-dashboard.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "banking-dashboard.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "banking-dashboard.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: {{ include "banking-dashboard.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret | quote }}
+                  key: {{ .Values.secrets.databaseUrlKey | quote }}
+            - name: KEYCLOAK_ISSUER
+              value: {{ .Values.config.keycloakIssuer | quote }}
+            - name: KEYCLOAK_CLIENT_ID
+              value: {{ .Values.config.keycloakClientId | quote }}
+            - name: KEYCLOAK_AUDIENCE
+              value: {{ .Values.config.keycloakAudience | quote }}
+            - name: ALLOWED_ORIGINS
+              value: {{ .Values.config.allowedOrigins | quote }}
+            - name: ALLOWED_HOSTS
+              value: {{ .Values.config.allowedHosts | quote }}
+            - name: PUBLIC_API_BASE_URL
+              value: {{ .Values.config.publicApiBaseUrl | quote }}
+            - name: GEMINI_API_BASE_URL
+              value: {{ .Values.config.geminiApiBaseUrl | quote }}
+            - name: GEMINI_MODEL
+              value: {{ .Values.config.geminiModel | quote }}
+            - name: MAX_CLASSIFICATION_TRANSACTIONS
+              value: {{ .Values.config.maxClassificationTransactions | quote }}
+            - name: MAX_CLASSIFICATION_REQUEST_BYTES
+              value: {{ .Values.config.maxClassificationRequestBytes | quote }}
+            - name: CLASSIFICATION_REQUESTS_PER_MINUTE
+              value: {{ .Values.config.classificationRequestsPerMinute | quote }}
+            - name: LEGACY_RULE_STORE_PATH
+              value: {{ .Values.config.legacyRuleStorePath | quote }}
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret | quote }}
+                  key: {{ .Values.secrets.geminiApiKeyKey | quote }}
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
