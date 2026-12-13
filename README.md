@@ -57,6 +57,10 @@ The app uses a configured Keycloak realm for access control. Gemini credentials 
 
 Compose publishes the app on localhost so a reverse proxy on the same server can provide HTTPS. Follow the [Apache2 deployment guide](docs/apache2.md) for a ready-to-copy virtual host, `.env` configuration, Keycloak settings, and verification commands. The guide serves the dashboard and API together at a dedicated domain such as `https://dashboard.example.com/`.
 
+## Deploy to Kubernetes
+
+The [Helm chart](deploy/helm/README.md) deploys the container with configurable ingress and cluster settings. It connects to an external PostgreSQL service and reads credentials from a Kubernetes Secret.
+
 ## Project Structure
 
 - `src/main.rs`: Rust API entrypoint.
