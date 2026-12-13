@@ -23,10 +23,10 @@ test('persists an authenticated rule through the built bundle and real API', asy
     mimeType: 'text/csv',
     buffer: Buffer.from(csv),
   });
-  await page.getByRole('button', { name: 'Categorize unknown' }).click();
+  await page.locator('[data-tab="unknown"]').click();
   await page.locator('#rule-keyword').fill('UNKNOWN SHOP');
   await page.locator('#rule-category').fill('items');
-  await page.locator('#rule-form button[type=submit]').click();
+  await page.locator('.rule-form button[type=submit]').click();
   await expect(page.locator('#unknown-count')).toHaveText('0 rows');
 
   await page.getByRole('button', { name: 'Categories' }).click();
