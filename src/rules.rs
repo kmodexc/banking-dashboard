@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
-use sqlx::{PgPool, Row};
 use sqlx::types::chrono::{DateTime, Utc};
+use sqlx::{PgPool, Row};
 
 use crate::models::{BudgetPlan, CategoryState, GLOBAL_CATEGORIES, Rule};
 

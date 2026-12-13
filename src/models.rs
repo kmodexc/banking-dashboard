@@ -106,7 +106,9 @@ impl BudgetPlan {
                 return Err("budget periods must use YYYY-MM format".into());
             }
             if budgets.len() > 100 {
-                return Err(format!("monthly budgets for {period} contain too many categories"));
+                return Err(format!(
+                    "monthly budgets for {period} contain too many categories"
+                ));
             }
             validate_budget_map(budgets, "monthly budgets")?;
         }
@@ -119,7 +121,9 @@ fn validate_budget_map(budgets: &HashMap<String, f64>, label: &str) -> Result<()
         let trimmed = category.trim();
         trimmed.is_empty() || trimmed != category || trimmed.chars().count() > 80
     }) {
-        return Err(format!("{label} category names must contain 1 to 80 trimmed characters"));
+        return Err(format!(
+            "{label} category names must contain 1 to 80 trimmed characters"
+        ));
     }
     if budgets
         .values()
