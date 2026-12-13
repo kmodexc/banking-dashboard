@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
-use sqlx::{PgPool, Row};
 use sqlx::types::chrono::{DateTime, Utc};
+use sqlx::{PgPool, Row};
 
 use crate::models::{BudgetPlan, CategoryState, GLOBAL_CATEGORIES, Rule};
 
@@ -158,10 +158,7 @@ impl RuleStore {
             .map(|_| ())
     }
 
-    pub async fn private_budgets(
-        &self,
-        subject: &str,
-    ) -> Result<Option<BudgetPlan>, sqlx::Error> {
+    pub async fn private_budgets(&self, subject: &str) -> Result<Option<BudgetPlan>, sqlx::Error> {
         let value = sqlx::query_scalar::<_, serde_json::Value>(
             "SELECT budgets FROM private_budgets WHERE subject = $1",
         )

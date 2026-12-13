@@ -151,7 +151,7 @@ test('shows a clear warning when automatic rule synchronization fails', async ({
   await page.locator('[data-tab="unknown"]').click();
   await page.locator('#rule-keyword').fill('UNKNOWN SHOP');
   await page.locator('#rule-category').fill('items');
-  await page.locator('#rule-form button[type=submit]').click();
+  await page.locator('.rule-form button[type=submit]').click();
   await page.locator('[data-tab="account"]').click();
   await page.getByRole('button', { name: 'Sync categories and rules now' }).click();
 
@@ -175,7 +175,7 @@ test('stores a manual categorization rule locally without an API request', async
   await page.locator('[data-tab="unknown"]').click();
   await page.locator('#rule-keyword').fill('UNKNOWN SHOP');
   await page.locator('#rule-category').fill('items');
-  await page.locator('#rule-form button[type=submit]').click();
+  await page.locator('.rule-form button[type=submit]').click();
 
   await expect(page.locator('#unknown-count')).toHaveText('1 rows');
   expect(apiCalls).toBe(0);
